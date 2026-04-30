@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rafael Brito | Advocacia Previdenciária</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F7F3EE;
+    --cream-dark: #EDE7DC;
+    --green: #1A3A2F;
+    --green-mid: #2A5244;
+    --green-light: #3D6B5A;
+    --gold: #C9924A;
+    --gold-light: #E8B87A;
+    --charcoal: #1C1C1E;
+    --text-muted: #6B6860;
+    --white: #FFFFFF;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    color: var(--charcoal);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    opacity: .5;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes arcDraw {
+    from { stroke-dashoffset: 600; opacity: 0; }
+    to   { stroke-dashoffset: 0; opacity: 1; }
+  }
+  @keyframes arcPulse {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50%       { opacity: 0.3;  transform: scale(1.04); }
+  }
+  @keyframes floatY {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-12px); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes waBounce {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    30%       { transform: scale(1.1) rotate(-5deg); }
+    60%       { transform: scale(1.05) rotate(3deg); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(36px);
+    transition: opacity 0.7s cubic-bezier(.22,.61,.36,1), transform 0.7s cubic-bezier(.22,.61,.36,1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── SHARED ── */
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+  .section-label {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 0;
+    background: transparent;
+    transition: background 0.4s, backdrop-filter 0.4s, box-shadow 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(247, 243, 238, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+  }
+  nav .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 1140px; margin: 0 auto; padding: 0 24px;
+  }
+  .nav-logo {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--green);
+    letter-spacing: 0.5px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-cta {
+    background: var(--green);
+    color: var(--cream);
+    border: none;
+    padding: 10px 22px;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.25s, transform 0.2s;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-cta:hover { background: var(--green-mid); transform: scale(1.03); }
+  .nav-cta svg { width: 16px; height: 16px; }
+
+  /* ── HERO ── */
+  #hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex; align-items: center;
+    padding: 120px 0 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg-arc {
+    position: absolute;
+    right: -60px; top: 50%;
+    transform: translateY(-50%);
+    width: 680px; height: 680px;
+    animation: arcPulse 6s ease-in-out infinite, floatY 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(201, 146, 74, 0.12);
+    border: 1px solid rgba(201, 146, 74, 0.3);
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s cubic-bezier(.22,.61,.36,1) both;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: waBounce 2s 2s ease-in-out infinite;
+  }
+
+  .hero-headline {
+    font-family: var(--serif);
+    font-size: clamp(40px, 5.5vw, 70px);
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--green);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s 0.1s cubic-bezier(.22,.61,.36,1) both;
+  }
+  .hero-headline em {
+    font-style: italic;
+    color: var(--gold);
+    position: relative;
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 460px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.2s cubic-bezier(.22,.61,.36,1) both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s cubic-bezier(.22,.61,.36,1) both;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--green);
+    color: var(--cream);
+    padding: 16px 30px;
+    border-radius: 100px;
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.25s, transform 0.2s, box-shadow 0.25s;
+    box-shadow: 0 4px 24px rgba(26, 58, 47, 0.25);
+  }
+  .btn-primary:hover {
+    background: var(--green-mid);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(26, 58, 47, 0.35);
+  }
+  .btn-primary svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+  .btn-secondary {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 16px 8px;
+    transition: gap 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { gap: 12px; color: var(--gold); }
+
+  .hero-trust {
+    display: flex; align-items: center; gap: 16px;
+    margin-top: 48px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(26, 58, 47, 0.1);
+    animation: fadeUp 0.8s 0.4s cubic-bezier(.22,.61,.36,1) both;
+  }
+  .hero-stars { color: var(--gold); font-size: 18px; letter-spacing: 2px; }
+  .hero-trust-text { font-size: 14px; color: var(--text-muted); }
+  .hero-trust-text strong { color: var(--green); font-weight: 500; }
+
+  /* ── PAIN SECTION ── */
+  #pain {
+    padding: 100px 0;
+    background: var(--green);
+    position: relative;
+    overflow: hidden;
+  }
+  #pain::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(201,146,74,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .pain-header { text-align: center; margin-bottom: 64px; }
+  .pain-label { color: rgba(201, 146, 74, 0.8); }
+
+  .pain-headline {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 52px);
+    font-weight: 500;
+    color: var(--cream);
+    line-height: 1.2;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .pain-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .pain-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+  .pain-card:hover {
+    background: rgba(255,255,255,0.09);
+    border-color: rgba(201, 146, 74, 0.4);
+    transform: translateY(-4px);
+  }
+
+  .pain-icon {
+    width: 48px; height: 48px;
+    background: rgba(201, 146, 74, 0.15);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    font-size: 22px;
+  }
+
+  .pain-card h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .pain-card p {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(247, 243, 238, 0.6);
+    line-height: 1.7;
+  }
+
+  /* ── HOW IT WORKS ── */
+  #how {
+    padding: 120px 0;
+    background: var(--cream);
+  }
+
+  .how-header { text-align: center; margin-bottom: 80px; }
+  .how-headline {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 500;
+    color: var(--green);
+    line-height: 1.2;
+  }
+
+  .steps-wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+
+  .steps-line {
+    position: absolute;
+    top: 40px; left: calc(100%/6);
+    right: calc(100%/6);
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--gold) 20%, var(--gold) 80%, transparent 100%);
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .step {
+    text-align: center;
+    padding: 40px 32px 32px;
+    position: relative;
+  }
+
+  .step-num {
+    width: 80px; height: 80px;
+    margin: 0 auto 28px;
+    border-radius: 50%;
+    background: var(--cream-dark);
+    border: 1.5px solid rgba(201, 146, 74, 0.3);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .step:hover .step-num {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .step:hover .step-num span { color: var(--cream); }
+  .step-num span {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--green);
+    transition: color 0.3s;
+  }
+
+  .step h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+  .step p {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  /* ── SOCIAL PROOF ── */
+  #proof {
+    padding: 100px 0;
+    background: var(--cream-dark);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .proof-header { text-align: center; margin-bottom: 24px; }
+  .proof-headline {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 500;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  .rating-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--green);
+    color: var(--cream);
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 56px;
+  }
+  .rating-num {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .rating-stars { color: var(--gold); letter-spacing: 2px; }
+
+  .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .review-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+  .review-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+  }
+  .review-card.featured {
+    background: var(--green);
+    border-color: transparent;
+  }
+
+  .review-stars { color: var(--gold); font-size: 14px; letter-spacing: 2px; margin-bottom: 16px; }
+  .review-card.featured .review-stars { color: var(--gold-light); }
+
+  .review-text {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--charcoal);
+    margin-bottom: 20px;
+  }
+  .review-card.featured .review-text { color: rgba(247,243,238,0.85); }
+
+  .review-highlight {
+    display: inline-block;
+    background: rgba(201,146,74,0.12);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+    border-left: 2px solid var(--gold);
+  }
+  .review-card.featured .review-highlight {
+    background: rgba(201,146,74,0.2);
+    color: var(--gold-light);
+    border-left-color: var(--gold-light);
+  }
+
+  .reviewer {
+    display: flex; align-items: center; gap: 12px;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    padding-top: 16px;
+  }
+  .review-card.featured .reviewer { border-top-color: rgba(255,255,255,0.1); }
+
+  .reviewer-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    font-weight: 500;
+    flex-shrink: 0;
+    background: var(--cream-dark);
+    color: var(--green);
+  }
+  .review-card.featured .reviewer-avatar {
+    background: rgba(255,255,255,0.12);
+    color: var(--cream);
+  }
+
+  .reviewer-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--charcoal);
+    margin-bottom: 2px;
+  }
+  .review-card.featured .reviewer-name { color: var(--cream); }
+
+  .reviewer-info {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+  .review-card.featured .reviewer-info { color: rgba(247,243,238,0.55); }
+
+  .google-badge {
+    position: absolute;
+    top: 20px; right: 20px;
+    width: 20px; height: 20px;
+    opacity: 0.4;
+  }
+
+  /* ── ABOUT ── */
+  #about {
+    padding: 120px 0;
+    background: var(--cream);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-photo-wrap {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    aspect-ratio: 4/5;
+    background: var(--cream-dark);
+  }
+  .about-photo-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, var(--cream-dark) 0%, var(--green-light) 100%);
+    flex-direction: column;
+    gap: 12px;
+  }
+  .about-photo-placeholder svg {
+    width: 80px; height: 80px;
+    opacity: 0.3;
+    color: var(--cream);
+  }
+  .about-photo-placeholder p {
+    color: rgba(247,243,238,0.5);
+    font-size: 14px;
+    font-weight: 300;
+  }
+
+  .about-badge-oab {
+    position: absolute;
+    bottom: 28px; right: -20px;
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    min-width: 180px;
+  }
+  .oab-icon {
+    width: 40px; height: 40px;
+    background: var(--green);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold);
+    font-size: 16px;
+    font-family: var(--serif);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .oab-text { font-size: 13px; color: var(--charcoal); font-weight: 500; }
+  .oab-sub { font-size: 11px; color: var(--text-muted); font-weight: 300; }
+
+  .stats-float {
+    position: absolute;
+    top: 32px; left: -28px;
+    background: var(--green);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    color: var(--cream);
+    box-shadow: 0 8px 32px rgba(26,58,47,0.3);
+  }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 500;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label { font-size: 12px; font-weight: 300; color: rgba(247,243,238,0.6); margin-top: 4px; }
+
+  .about-content { }
+
+  .about-headline {
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 50px);
+    font-weight: 500;
+    color: var(--green);
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+  .about-headline em { font-style: italic; color: var(--gold); }
+
+  .about-text {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 40px;
+  }
+
+  .about-tags {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 40px;
+  }
+  .tag {
+    background: rgba(26, 58, 47, 0.07);
+    border: 1px solid rgba(26, 58, 47, 0.12);
+    color: var(--green);
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  /* ── SERVICES ── */
+  #services {
+    padding: 100px 0;
+    background: var(--cream-dark);
+  }
+
+  .services-header { text-align: center; margin-bottom: 64px; }
+  .services-headline {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 500;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+  .services-sub {
+    font-size: 16px; font-weight: 300; color: var(--text-muted);
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .service-card {
+    background: var(--cream);
+    border: 1px solid rgba(0,0,0,0.06);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    transition: background 0.35s, border-color 0.35s, transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    display: flex; flex-direction: column;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(.22,.61,.36,1);
+  }
+  .service-card:hover {
+    background: var(--green);
+    border-color: transparent;
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(26,58,47,0.2);
+  }
+  .service-card:hover::after { transform: scaleX(1); }
+  .service-card:hover .service-icon { background: rgba(255,255,255,0.1); color: var(--gold-light); }
+  .service-card:hover h3 { color: var(--cream); }
+  .service-card:hover p { color: rgba(247,243,238,0.65); }
+  .service-card:hover .service-tag { background: rgba(201,146,74,0.2); color: var(--gold-light); }
+
+  .service-icon {
+    width: 52px; height: 52px;
+    background: rgba(26, 58, 47, 0.08);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 20px;
+    transition: background 0.35s, color 0.35s;
+    color: var(--green);
+  }
+  .service-card h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--green);
+    margin-bottom: 10px;
+    transition: color 0.35s;
+  }
+  .service-card p {
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.7;
+    flex: 1;
+    transition: color 0.35s;
+  }
+  .service-tag {
+    display: inline-block;
+    margin-top: 16px;
+    background: rgba(201,146,74,0.1);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    transition: background 0.35s, color 0.35s;
+    align-self: flex-start;
+  }
+
+  /* ── FINAL CTA ── */
+  #cta {
+    padding: 120px 0;
+    background: var(--green);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #cta::before {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 900px; height: 900px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  #cta::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .cta-inner { position: relative; z-index: 1; }
+
+  .cta-headline {
+    font-family: var(--serif);
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 500;
+    color: var(--cream);
+    line-height: 1.15;
+    margin-bottom: 20px;
+    max-width: 700px;
+    margin-left: auto; margin-right: auto;
+  }
+  .cta-headline em { font-style: italic; color: var(--gold); }
+
+  .cta-sub {
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(247,243,238,0.65);
+    max-width: 500px;
+    margin: 0 auto 48px;
+    line-height: 1.7;
+  }
+
+  .btn-wa {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: #25D366;
+    color: white;
+    padding: 18px 36px;
+    border-radius: 100px;
+    font-size: 17px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: transform 0.25s, box-shadow 0.25s, background 0.25s;
+    box-shadow: 0 4px 32px rgba(37,211,102,0.4);
+    font-family: var(--sans);
+  }
+  .btn-wa:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(37,211,102,0.5);
+    background: #1ebe5d;
+  }
+  .btn-wa svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+  .cta-urgency {
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(247,243,238,0.4);
+    font-weight: 300;
+  }
+  .cta-urgency strong { color: rgba(201,146,74,0.8); font-weight: 500; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0F2520;
+    padding: 40px 0;
+    text-align: center;
+  }
+  footer .footer-logo {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: rgba(247,243,238,0.5);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  footer .footer-logo span { color: rgba(201,146,74,0.6); }
+  footer p {
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(247,243,238,0.3);
+    line-height: 1.7;
+  }
+  footer a { color: rgba(201,146,74,0.6); text-decoration: none; }
+
+  /* ── FLOATING WA ── */
+  .wa-float {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    z-index: 999;
+    display: flex; align-items: center; gap: 12px;
+    background: #25D366;
+    color: white;
+    text-decoration: none;
+    padding: 14px 22px;
+    border-radius: 100px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 4px 28px rgba(37,211,102,0.45);
+    transition: transform 0.2s, box-shadow 0.2s, padding 0.3s;
+    animation: fadeIn 1s 1.5s both;
+    overflow: hidden;
+    max-width: 56px;
+  }
+  .wa-float:hover {
+    max-width: 220px;
+    padding: 14px 22px;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 36px rgba(37,211,102,0.55);
+  }
+  .wa-float svg { width: 24px; height: 24px; flex-shrink: 0; }
+  .wa-float span {
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s 0.1s;
+  }
+  .wa-float:hover span { opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 60px; }
+    .hero-bg-arc { right: -200px; width: 500px; height: 500px; }
+    .pain-grid { grid-template-columns: 1fr; }
+    .steps-wrap { grid-template-columns: 1fr; }
+    .steps-line { display: none; }
+    .reviews-grid { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; gap: 60px; }
+    .about-badge-oab { right: 0; }
+    .services-grid { grid-template-columns: 1fr 1fr; }
+    .wa-float { max-width: 56px; }
+    .wa-float:hover { max-width: 220px; }
+  }
+  @media (max-width: 600px) {
+    .services-grid { grid-template-columns: 1fr; }
+    .hero-bg-arc { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Rafael Brito<span>.</span></a>
+    <a href="https://wa.me/5548999999999?text=Olá%2C%20vim%20pelo%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20meu%20benefício." class="nav-cta" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Falar no WhatsApp
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- Background Arc SVG -->
+  <div class="hero-bg-arc">
+    <svg viewBox="0 0 680 680" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="340" cy="340" r="320" stroke="#1A3A2F" stroke-width="1" stroke-dasharray="8 16" opacity="0.12"/>
+      <circle cx="340" cy="340" r="240" stroke="#C9924A" stroke-width="1.5" stroke-dasharray="4 12" opacity="0.15"/>
+      <path d="M340 80 C 480 80, 580 200, 580 340 C 580 480, 480 580, 340 580" stroke="#1A3A2F" stroke-width="2" stroke-linecap="round" opacity="0.08" style="stroke-dasharray: 600; stroke-dashoffset: 600; animation: arcDraw 2.5s 0.5s cubic-bezier(.22,.61,.36,1) forwards;"/>
+      <path d="M340 120 C 460 120, 540 210, 540 340 C 540 470, 460 560, 340 560" stroke="#C9924A" stroke-width="1.5" stroke-linecap="round" opacity="0.2" style="stroke-dasharray: 600; stroke-dashoffset: 600; animation: arcDraw 2.5s 0.8s cubic-bezier(.22,.61,.36,1) forwards;"/>
+      <circle cx="580" cy="340" r="8" fill="#C9924A" opacity="0.3" style="animation: arcPulse 3s 2s ease-in-out infinite;"/>
+      <circle cx="340" cy="80" r="5" fill="#1A3A2F" opacity="0.2" style="animation: arcPulse 3s 2.5s ease-in-out infinite;"/>
+    </svg>
+  </div>
+
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          Kobrasol · São José / SC
+        </div>
+
+        <h1 class="hero-headline">
+          Seu benefício do INSS<br>
+          foi negado ou está<br>
+          <em>travado?</em>
+        </h1>
+
+        <p class="hero-sub">
+          Você tem direito ao que é seu. A burocracia do INSS não deveria ser um obstáculo. Nós desbloqueamos isso — com cuidado, clareza e resultados reais.
+        </p>
+
+        <div class="hero-actions">
+          <a href="https://wa.me/5548999999999?text=Olá%2C%20vim%20pelo%20site%20e%20preciso%20de%20ajuda%20com%20meu%20benefício%20do%20INSS." class="btn-primary" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Quero resolver isso agora
+          </a>
+          <a href="#how" class="btn-secondary">
+            Como funciona →
+          </a>
+        </div>
+
+        <div class="hero-trust">
+          <div class="hero-stars">★★★★★</div>
+          <div class="hero-trust-text">
+            <strong>4.9</strong> de nota · <strong>+265 avaliações</strong> reais no Google
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <!-- Espaço para a imagem de fundo / visual abstrato complementar -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN SECTION -->
+<section id="pain">
+  <div class="container">
+    <div class="pain-header reveal">
+      <span class="section-label pain-label">Reconhece alguma dessas situações?</span>
+      <h2 class="pain-headline">
+        O INSS pode parecer<br>um labirinto sem saída.
+      </h2>
+    </div>
+
+    <div class="pain-grid">
+      <div class="pain-card reveal reveal-delay-1">
+        <div class="pain-icon">🚫</div>
+        <h3>Benefício negado sem explicação clara</h3>
+        <p>O INSS indeferiu seu pedido e você nem entendeu direito o motivo. Isso acontece mais do que deveria — e quase sempre tem solução.</p>
+      </div>
+
+      <div class="pain-card reveal reveal-delay-2">
+        <div class="pain-icon">⏳</div>
+        <h3>Aposentadoria que nunca sai</h3>
+        <p>Você trabalhou a vida toda, chegou a hora de descansar, mas o processo está parado há meses. A burocracia não pode roubar seu direito.</p>
+      </div>
+
+      <div class="pain-card reveal reveal-delay-3">
+        <div class="pain-icon">💊</div>
+        <h3>Auxílio-doença cortado do nada</h3>
+        <p>Você está doente, não consegue trabalhar, e o INSS cortou seu benefício. Sem aviso, sem alternativa. Isso é injusto e pode ser revertido.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="how-header reveal">
+      <span class="section-label">Processo simples, resultado real</span>
+      <h2 class="how-headline">Como a gente resolve<br>o seu caso</h2>
+    </div>
+
+    <div class="steps-wrap">
+      <div class="steps-line"></div>
+
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num"><span>1</span></div>
+        <h3>Análise gratuita</h3>
+        <p>Você conta sua situação pelo WhatsApp. A gente escuta, entende e te diz honestamente se tem caminho jurídico.</p>
+      </div>
+
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num"><span>2</span></div>
+        <h3>Montamos o seu caso</h3>
+        <p>Organizamos a documentação, identificamos o melhor caminho e cuidamos de tudo. Sem juridiquês, sem complicação.</p>
+      </div>
+
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num"><span>3</span></div>
+        <h3>Você recebe o que é seu</h3>
+        <p>Acompanhamos até o final. Nossos clientes recebem na conta — e é isso que importa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section id="proof">
+  <div class="container">
+    <div class="proof-header reveal">
+      <span class="section-label">O que dizem nossos clientes</span>
+      <h2 class="proof-headline">Resultados que aparecem<br>na conta bancária</h2>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 56px;" class="reveal">
+      <div class="rating-badge">
+        <span class="rating-num">4.9</span>
+        <span class="rating-stars">★★★★★</span>
+        <span>+265 avaliações no Google</span>
+      </div>
+    </div>
+
+    <div class="reviews-grid">
+
+      <div class="review-card reveal reveal-delay-1">
+        <svg class="google-badge" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-highlight">💰 Recebeu benefício aprovado</div>
+        <p class="review-text">"Tinha desistido de conseguir minha aposentadoria por invalidez. O Dr. Rafael fez em 4 meses o que o INSS travou por 2 anos. Recebi tudo que eu tinha direito. Atendimento humano de verdade."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">MA</div>
+          <div>
+            <div class="reviewer-name">Maria Aparecida</div>
+            <div class="reviewer-info">Aposentadoria por invalidez · São José</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card featured reveal reveal-delay-2">
+        <div class="review-stars">★★★★★</div>
+        <div class="review-highlight">💰 Recebeu valores retroativos</div>
+        <p class="review-text">"Meu auxílio-doença tinha sido cortado há 8 meses. Fui no escritório sem esperança. Em 3 semanas tava resolvido — e ainda recebi tudo que não tinham me pagado. Recomendo de olhos fechados."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">JC</div>
+          <div>
+            <div class="reviewer-name">João Carlos</div>
+            <div class="reviewer-info">Auxílio-doença revertido · Kobrasol</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal reveal-delay-3">
+        <svg class="google-badge" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-highlight">🛡️ Direito garantido</div>
+        <p class="review-text">"Minha mãe precisava do BPC e a gente não sabia nem por onde começar. O Dr. Rafael explicou tudo com calma, orientou a documentação e ela foi aprovada na primeira tentativa. Gente boa demais."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">FS</div>
+          <div>
+            <div class="reviewer-name">Fernanda Silva</div>
+            <div class="reviewer-info">BPC/LOAS aprovado · Florianópolis</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal reveal-delay-1">
+        <svg class="google-badge" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-highlight">⏱️ Resultado rápido</div>
+        <p class="review-text">"Achei que ia demorar anos. Em menos de 6 meses minha aposentadoria saiu e ainda tive direito a valores retroativos que eu nem sabia. Atendimento sempre disponível no WhatsApp."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">RO</div>
+          <div>
+            <div class="reviewer-name">Roberto Oliveira</div>
+            <div class="reviewer-info">Aposentadoria especial · São José</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal reveal-delay-2">
+        <svg class="google-badge" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-highlight">🤝 Atendimento humanizado</div>
+        <p class="review-text">"Diferente de outros advogados que a gente não consegue nem falar. O Dr. Rafael responde, explica, acompanha. Me senti acolhida desde o primeiro contato. Meu caso de revisão foi um sucesso."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">AC</div>
+          <div>
+            <div class="reviewer-name">Ana Cristina</div>
+            <div class="reviewer-info">Revisão de benefício · Kobrasol</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card reveal reveal-delay-3">
+        <svg class="google-badge" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-highlight">💰 Pensão por morte aprovada</div>
+        <p class="review-text">"Perdi meu marido e achei que não teria direito à pensão por causa de um detalhe na documentação. O escritório resolveu em tempo recorde. Uma bênção encontrar um profissional assim nesse momento difícil."</p>
+        <div class="reviewer">
+          <div class="reviewer-avatar">LM</div>
+          <div>
+            <div class="reviewer-name">Luzia Mendes</div>
+            <div class="reviewer-info">Pensão por morte · São José</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="stats-float">
+          <div class="stat-num">+500</div>
+          <div class="stat-label">casos resolvidos</div>
+        </div>
+
+        <div class="about-photo-wrap">
+          <div class="about-photo-placeholder">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+            </svg>
+            <p>Foto do Dr. Rafael Brito</p>
+          </div>
+        </div>
+
+        <div class="about-badge-oab">
+          <div class="oab-icon">OAB</div>
+          <div>
+            <div class="oab-text">Inscrito na OAB/SC</div>
+            <div class="oab-sub">Especialista em Prev.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-content reveal reveal-delay-2">
+        <span class="section-label">Quem é o Rafael</span>
+        <h2 class="about-headline">
+          Um advogado que<br>
+          fala a sua <em>língua</em>
+        </h2>
+        <p class="about-text">
+          Nasci em Santa Catarina e cresci vendo familiares enfrentarem a burocracia do INSS sem entender nada do que acontecia. Por isso escolhi o Direito Previdenciário — não como especialidade técnica, mas como missão.
+        </p>
+        <p class="about-text">
+          Há anos ajudo pessoas de Kobrasol, São José e de toda a Grande Florianópolis a receberem o que trabalharam para conquistar. Sem promessas vazias, sem juridiquês. Só clareza, cuidado e resultado.
+        </p>
+
+        <div class="about-tags">
+          <span class="tag">Direito Previdenciário</span>
+          <span class="tag">Aposentadorias</span>
+          <span class="tag">Benefícios por incapacidade</span>
+          <span class="tag">BPC/LOAS</span>
+          <span class="tag">Revisões INSS</span>
+          <span class="tag">Pensão por morte</span>
+        </div>
+
+        <a href="https://wa.me/5548999999999?text=Olá%20Dr.%20Rafael%2C%20gostaria%20de%20uma%20consulta." class="btn-primary" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:20px;height:20px;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Agendar consulta gratuita
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="services-header reveal">
+      <span class="section-label">Áreas de atuação</span>
+      <h2 class="services-headline">O que podemos resolver juntos</h2>
+      <p class="services-sub">Passe o mouse para saber mais sobre cada área</p>
+    </div>
+
+    <div class="services-grid">
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-icon">🏠</div>
+        <h3>Aposentadoria</h3>
+        <p>Por tempo de contribuição, idade, invalidez ou especial. Avaliamos seu histórico e encontramos o melhor caminho.</p>
+        <span class="service-tag">Mais solicitado</span>
+      </div>
+
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-icon">🔄</div>
+        <h3>Revisão de Benefício</h3>
+        <p>Seu benefício foi calculado errado? Muitos segurados recebem menos do que têm direito sem saber.</p>
+        <span class="service-tag">Valores retroativos</span>
+      </div>
+
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-icon">🏥</div>
+        <h3>Auxílio por Incapacidade</h3>
+        <p>Doença ou acidente que te impede de trabalhar? Você tem direito ao auxílio — mesmo que o INSS tenha negado.</p>
+        <span class="service-tag">Urgente</span>
+      </div>
+
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-icon">🤝</div>
+        <h3>BPC / LOAS</h3>
+        <p>Benefício de Prestação Continuada para idosos e pessoas com deficiência em situação de vulnerabilidade.</p>
+        <span class="service-tag">Sem contribuição</span>
+      </div>
+
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-icon">💛</div>
+        <h3>Pensão por Morte</h3>
+        <p>Perder alguém é difícil demais. Deixa a parte burocrática com a gente — com respeito e sensibilidade.</p>
+        <span class="service-tag">Atendimento especial</span>
+      </div>
+
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-icon">⚖️</div>
+        <h3>Salário-Maternidade</h3>
+        <p>Direito garantido em lei. Se o INSS negou ou atrasou, entramos com recurso e buscamos seus atrasados.</p>
+        <span class="service-tag">Resultado rápido</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner reveal">
+      <span class="section-label" style="color: rgba(201,146,74,0.6);">Análise gratuita, sem compromisso</span>
+      <h2 class="cta-headline">
+        Você merecia<br>
+        ter resolvido isso<br>
+        <em>antes.</em>
+      </h2>
+      <p class="cta-sub">
+        Mande uma mensagem agora. Em minutos você já sabe se tem direito — e como vamos resolver juntos.
+      </p>
+
+      <a href="https://wa.me/5548999999999?text=Olá%2C%20vim%20pelo%20site%20e%20gostaria%20de%20uma%20análise%20gratuita%20do%20meu%20caso." class="btn-wa" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Falar com o Dr. Rafael agora
+      </a>
+
+      <p class="cta-urgency">Atendemos de segunda a sábado · Resposta em até <strong>30 minutos</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-logo">Rafael Brito<span>.</span></div>
+    <p>Advocacia Previdenciária · Kobrasol, São José / SC</p>
+    <p style="margin-top: 8px;">OAB/SC · <a href="mailto:contato@rafaelbritoadv.com.br">contato@rafaelbritoadv.com.br</a></p>
+    <p style="margin-top: 24px; font-size: 11px;">© 2025 Rafael Brito Advocacia. Todos os direitos reservados.</p>
+  </div>
+</footer>
+
+<!-- FLOATING WA BUTTON -->
+<a href="https://wa.me/5548999999999?text=Olá%2C%20vim%20pelo%20site%20e%20quero%20saber%20mais." class="wa-float" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">
+  <svg viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  <span>Chamar agora</span>
+</a>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  revealEls.forEach(el => observer.observe(el));
+
+  // WhatsApp float max-width transition
+  const waFloat = document.querySelector('.wa-float');
+  waFloat.style.transition = 'all 0.4s cubic-bezier(.22,.61,.36,1)';
+</script>
+</body>
+</html>
